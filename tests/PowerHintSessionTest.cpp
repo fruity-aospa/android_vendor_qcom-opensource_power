@@ -102,6 +102,15 @@ TEST_F(PowerHintSessionTest, PausedReportsCannotAcquireBoosts) {
     EXPECT_EQ(activeRequests(), 1u);
 }
 
+TEST_F(PowerHintSessionTest, EasyFramesUndoBoostButNeverThrottle) {
+    const std::vector<WorkDuration> easyWork{{.durationNanos = 1000000}};
+    PowerHintSessionImpl session(100, 100, {101}, 16666666);
+    ASSERT_TRUE(session.reportActualWorkDuration(lateWork).isOk());
+    ASSERT_EQ(activeRequests(), 1u);
+    for (int i = 0; i < 20; ++i) session.reportActualWorkDuration(easyWork);
+    EXPECT_EQ(activeRequests(), 0u);
+}
+
 TEST_F(PowerHintSessionTest, ResumeRestoresExplicitLoadHint) {
     PowerHintSessionImpl session(100, 100, {101}, 16666666);
     ASSERT_TRUE(session.sendHint(SessionHint::CPU_LOAD_UP).isOk());

@@ -119,10 +119,8 @@ bool PowerHintSessionImpl::taskLoadBoost(int loadType) {
         }
     }
     else if (loadType == LOAD_DOWN) {
-        boostSum += DEC_TLB_PCT;
-        if (boostSum < MIN_TLB_PCT) {
-            boostSum = MIN_TLB_PCT;
-        }
+        // Easy frames only undo the boost: a throttled thread misses the next heavy frame.
+        boostSum = std::max(boostSum + DEC_TLB_PCT, 0);
     }
 
     if (mTLBHandle > 0) {
